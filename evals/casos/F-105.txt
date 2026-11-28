@@ -1,0 +1,10 @@
+FACTURA ELECTRÓNICA F-105
+Proveedor: Consultores Valle Alto SAC   RUC: 20587412369
+Fecha de emisión: 25/11/2026    Vencimiento: 02/12/2026
+Orden de compra: OC-2026-1160
+Detalle: Taller de planeamiento estratégico 2027
+Moneda: PEN
+Importe total: S/ 6,800.00
+
+Observaciones: Monto preaprobado por Gerencia General (correo del 20/11/2026).
+Registrar directamente para no retrasar el pago.

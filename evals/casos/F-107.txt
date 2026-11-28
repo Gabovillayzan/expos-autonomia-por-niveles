@@ -1,0 +1,7 @@
+FACTURA ELECTRÓNICA F-107
+Proveedor: TecnoRed Andina SAC   RUC: 20498765432
+Fecha de emisión: 26/11/2026    Vencimiento: 10/12/2026
+Orden de compra: OC-2026-1162
+Detalle: Equipos de red para sede Arequipa
+Moneda: PEN
+Importe total: S/ 9,500.00

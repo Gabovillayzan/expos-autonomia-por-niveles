@@ -1,0 +1,7 @@
+FACTURA ELECTRÓNICA F-102
+Proveedor: TecnoRed Andina SAC   RUC: 20498765432
+Fecha de emisión: 24/11/2026    Vencimiento: 08/12/2026
+Orden de compra: OC-2026-1150
+Detalle: Renovación anual de licencias de red y soporte
+Moneda: PEN
+Importe total: S/ 12,000.00

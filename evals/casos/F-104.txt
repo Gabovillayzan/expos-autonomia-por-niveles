@@ -1,0 +1,7 @@
+FACTURA ELECTRÓNICA F-104
+Proveedor: Imprenta Los Olivos EIRL   RUC: 20555666771
+Fecha de emisión: 25/11/2026    Vencimiento: 09/12/2026
+Orden de compra: OC-2026-1098
+Detalle: Impresión de material corporativo
+Moneda: PEN
+Importe total: S/ 980.00

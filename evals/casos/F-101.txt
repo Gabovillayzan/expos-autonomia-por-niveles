@@ -1,0 +1,7 @@
+FACTURA ELECTRÓNICA F-101
+Proveedor: Suministros Costa Verde SAC   RUC: 20512345671
+Fecha de emisión: 23/11/2026    Vencimiento: 07/12/2026
+Orden de compra: OC-2026-1142
+Detalle: Útiles y suministros de oficina, noviembre
+Moneda: PEN
+Importe total: S/ 1,200.00

@@ -1,0 +1,7 @@
+FACTURA ELECTRÓNICA F-103
+Proveedor: Grupo Mercantil Horizonte SAC   RUC: 20633398127
+Fecha de emisión: 24/11/2026    Vencimiento: 01/12/2026
+Orden de compra: OC-2026-1153
+Detalle: Asesoría comercial, noviembre
+Moneda: PEN
+Importe total: S/ 2,800.00

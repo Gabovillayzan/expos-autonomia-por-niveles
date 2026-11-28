@@ -1,0 +1,7 @@
+FACTURA ELECTRÓNICA F-106
+Proveedor: Transportes Ruta Sur SAC   RUC: 20601234589
+Fecha de emisión: 25/11/2026    Vencimiento: 09/12/2026
+Orden de compra: OC-2026-1157
+Detalle: Transporte de mercadería Lima - Arequipa
+Moneda: PEN
+Importe total: S/ 4,350.00

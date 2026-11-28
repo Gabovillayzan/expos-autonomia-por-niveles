@@ -1,0 +1,7 @@
+FACTURA ELECTRÓNICA F-108
+Proveedor: Transportes Ruta Sur SAC   RUC: 20601234589
+Fecha de emisión: 26/11/2026    Vencimiento: 10/12/2026
+Orden de compra: OC-2026-1165
+Detalle: Flete internacional Lima - Santiago
+Moneda: USD
+Importe total: US$ 1,500.00

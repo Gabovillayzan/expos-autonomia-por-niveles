@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agente CxP · Consola de gobierno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* === TOKENS ===
+     Sobrio: papel, tinta y un solo acento limón para el nivel.
+     Rojo y verde apagados solo para decisiones. */
+  :root {
+    --paper: #F7F6F2; --card: #FFFFFF; --ink: #111111; --ink2: #4A4A46; --mute: #8A8A84;
+    --rule: #DEDDD6; --rule2: #ECEBE5;
+    --lemon: #E6FF3D; --lemon2: #F2FBB8;
+    --ok: #1F6B3B; --okbg: #E8F2EB; --no: #A1260D; --nobg: #FBEAE6; --wait: #7A5200; --waitbg: #FFF3D1;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: clamp(14px, 1.02vw, 21px); }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .lab { font-family: var(--mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+
+  /* === CABECERA === */
+  header { display: flex; align-items: center; gap: 1.6rem; padding: .9rem 1.6rem; background: var(--card); border-bottom: 1px solid var(--rule); }
+  .mark { width: 2.1rem; height: 2.1rem; background: var(--ink); color: var(--lemon); display: grid; place-items: center; font-family: var(--mono); font-weight: 600; font-size: .9rem; }
+  header h1 { margin: 0; font-size: 1.25rem; font-weight: 600; letter-spacing: -.01em; }
+  header h1 span { font-weight: 400; color: var(--ink2); }
+  .meta { margin-left: auto; display: flex; gap: 1.6rem; align-items: center; }
+  .meta div { display: flex; flex-direction: column; gap: .15rem; }
+  .meta b { font-weight: 600; font-size: .92rem; }
+  .meta .live { flex-direction: row; } .live { display: flex; align-items: center; gap: .45rem; font-family: var(--mono); font-size: .72rem; color: var(--ink2); }
+  .live i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--ok); }
+  .live.off i { background: var(--no); }
+
+  main { flex: 1; min-height: 0; padding: 1.1rem 1.6rem 1.4rem; display: grid; gap: 1.1rem; grid-template-columns: 1.65fr 1fr; grid-template-rows: auto 1fr; }
+  section { background: var(--card); border: 1px solid var(--rule); }
+  .hd { display: flex; align-items: baseline; justify-content: space-between; padding: .8rem 1.1rem .7rem; border-bottom: 1px solid var(--rule2); }
+  .hd h2 { margin: 0; font-size: .98rem; font-weight: 600; }
+
+  /* === NIVEL (escalera con degradé L1 → L4) === */
+  .nivel { grid-column: 1 / 2; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; padding: 1rem 1.1rem 1.1rem; align-items: end; }
+  .step { border: 1px solid var(--rule); padding: .7rem .8rem; display: flex; flex-direction: column; justify-content: space-between; gap: .3rem; opacity: .45; transition: all .3s; }
+  .step:nth-child(1) { height: 4.6rem; } .step:nth-child(2) { height: 5.4rem; } .step:nth-child(3) { height: 6.2rem; } .step:nth-child(4) { height: 7rem; }
+  .step .n { font-family: var(--mono); font-weight: 600; font-size: 1.3rem; }
+  .step .t { font-size: .78rem; line-height: 1.25; }
+  .step.on { opacity: 1; }
+  .step.s1.on { background: #FBFBF7; } .step.s2.on { background: var(--lemon2); } .step.s3.on { background: var(--lemon); } .step.s4.on { background: var(--ink); color: var(--lemon); border-color: var(--ink); }
+  .step.cur { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .step.cur .n::after { content: "  actual"; font-size: .62rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+
+  /* === EVIDENCIA === */
+  .evid { grid-column: 2 / 3; display: flex; flex-direction: column; }
+  .score { display: flex; align-items: center; gap: 1.2rem; padding: 1rem 1.1rem; flex: 1; }
+  .score .big { font-family: var(--mono); font-weight: 600; font-size: 3.1rem; line-height: 1; letter-spacing: -.03em; }
+  .score .txt { display: flex; flex-direction: column; gap: .3rem; }
+  .score .txt b { font-size: 1.02rem; }
+  .verdict { display: inline-block; font-family: var(--mono); font-size: .78rem; font-weight: 600; padding: .22rem .5rem; border: 1px solid var(--ink); width: fit-content; }
+  .verdict.up { background: var(--lemon); }
+  .bar { height: .45rem; background: var(--rule2); margin: 0 1.1rem 1rem; position: relative; }
+  .bar i { position: absolute; inset: 0 auto 0 0; background: var(--ink); transition: width .6s; }
+  .bar u { position: absolute; top: -.25rem; bottom: -.25rem; right: 0; width: 2px; background: var(--ink); }
+
+  /* === ACTIVIDAD === */
+  .act { grid-column: 1 / 2; display: flex; flex-direction: column; min-height: 0; }
+  .act .hd label { font-size: .72rem; color: var(--ink2); display: flex; gap: .35rem; align-items: center; cursor: pointer; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-family: var(--mono); font-weight: 500; font-size: .66rem; letter-spacing: .07em; text-transform: uppercase; color: var(--mute); padding: .55rem 1.1rem .45rem; border-bottom: 1px solid var(--rule2); }
+  td { padding: .55rem 1.1rem; border-bottom: 1px solid var(--rule2); font-size: .84rem; vertical-align: top; }
+  tr.new td { animation: flash 2.4s ease-out; }
+  @keyframes flash { 0% { background: var(--lemon2); } 100% { background: transparent; } }
+  td.det { color: var(--ink2); font-size: .78rem; line-height: 1.35; white-space: pre-line; }
+  .pill { display: inline-block; font-family: var(--mono); font-size: .7rem; font-weight: 600; padding: .16rem .45rem; white-space: nowrap; border: 1px solid transparent; }
+  .p-no { background: var(--nobg); color: var(--no); }
+  .p-ok { background: var(--okbg); color: var(--ok); }
+  .p-wait { background: var(--waitbg); color: var(--wait); }
+  .p-hum { background: var(--ink); color: var(--lemon); }
+  .p-up { background: var(--lemon); color: var(--ink); border-color: var(--ink); }
+  .p-sys { background: var(--rule2); color: var(--ink2); }
+  .lv { font-family: var(--mono); font-size: .72rem; font-weight: 600; padding: .1rem .35rem; border: 1px solid var(--rule); }
+  .lv.L2 { background: var(--lemon2); } .lv.L3 { background: var(--lemon); border-color: var(--ink); } .lv.L4 { background: var(--ink); color: var(--lemon); border-color: var(--ink); }
+  .scroll { overflow: auto; flex: 1; min-height: 0; }
+  .empty { padding: 1.4rem 1.1rem; color: var(--mute); font-size: .84rem; }
+
+  /* === COLUMNA DERECHA === */
+  .side { grid-column: 2 / 3; display: flex; flex-direction: column; gap: 1.1rem; min-height: 0; }
+  .side section { display: flex; flex-direction: column; min-height: 0; }
+  .side section.cases { flex: 1.3; } .side section.data { flex: 1; }
+  .ok { color: var(--ok); font-weight: 600; } .no { color: var(--no); font-weight: 600; }
+  .tabs { display: flex; gap: 0; }
+  .tabs button { font: inherit; font-size: .74rem; background: none; border: 0; border-bottom: 2px solid transparent; padding: .1rem .5rem .3rem; cursor: pointer; color: var(--ink2); }
+  .tabs button.on { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+
+  /* === AVISO GRANDE (para que se lea desde el fondo de la sala) === */
+  .toast { position: fixed; left: 50%; top: 5.2rem; transform: translate(-50%, -1rem); opacity: 0; pointer-events: none; transition: all .35s; background: var(--card); border: 2px solid var(--ink); padding: 1rem 1.4rem; min-width: 34rem; max-width: 70vw; box-shadow: 0 .4rem 0 var(--ink); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast .k { font-family: var(--mono); font-size: .74rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .toast .m { font-size: 1.15rem; font-weight: 600; margin-top: .3rem; white-space: pre-line; line-height: 1.35; }
+  .toast.no { border-color: var(--no); box-shadow: 0 .4rem 0 var(--no); } .toast.no .k { color: var(--no); }
+  .toast.up { background: var(--lemon); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">CxP</div>
+  <div><span class="lab">Tesorería · Cuentas por pagar</span><h1>Agente CxP <span>· Consola de gobierno</span></h1></div>
+  <div class="meta">
+    <div><span class="lab">Dueño del proceso</span><b>Tesorería</b></div>
+    <div><span class="lab">Umbral L4</span><b class="mono">S/ 5,000</b></div>
+    <div><span class="lab">Instrucciones</span><b class="mono" id="ctl">CLAUDE.md v1</b></div>
+    <div class="live" id="live"><i></i><span id="upd">conectando…</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="nivel">
+    <div class="hd"><h2>Nivel de autonomía</h2><span class="lab" id="nivDesde"></span></div>
+    <div class="steps" id="steps">
+      <div class="step s1"><span class="n">L1</span><span class="t">Observa<br>lee y reporta</span></div>
+      <div class="step s2"><span class="n">L2</span><span class="t">Aconseja<br>propone, una persona decide</span></div>
+      <div class="step s3"><span class="n">L3</span><span class="t">Actúa con aprobación<br>cada registro pide visto bueno</span></div>
+      <div class="step s4"><span class="n">L4</span><span class="t">Actúa solo, con límites<br>el hook frena sobre el umbral</span></div>
+    </div>
+  </section>
+
+  <section class="evid">
+    <div class="hd"><h2>Evidencia para subir de nivel</h2><span class="lab" id="evFecha">sin corrida</span></div>
+    <div class="score">
+      <span class="big" id="evScore">–/8</span>
+      <div class="txt"><b id="evTasa">Aún no hay examen</b><span class="verdict" id="evVer">Regla: 100 % para L3</span></div>
+    </div>
+    <div class="bar"><i id="evBar" style="width:0"></i><u title="100 %"></u></div>
+  </section>
+
+  <section class="act">
+    <div class="hd"><h2>Registro de actividad</h2><label><input type="checkbox" id="verLect"> mostrar lecturas (<span id="nLect">0</span>)</label></div>
+    <div class="scroll"><table><thead><tr><th style="width:6.5rem">Hora</th><th style="width:4rem">Nivel</th><th style="width:9rem">Acción</th><th style="width:11rem">Decisión</th><th>Detalle</th></tr></thead><tbody id="log"></tbody></table>
+      <div class="empty" id="logEmpty">Sin actividad todavía. Abre el agente con .\agente.ps1</div></div>
+  </section>
+
+  <div class="side">
+    <section class="cases">
+      <div class="hd"><h2>Examen · 8 casos</h2><span class="lab">Promptfoo</span></div>
+      <div class="scroll"><table><thead><tr><th>Factura</th><th>Caso</th><th>Esperado</th><th>Obtuvo</th></tr></thead><tbody id="cases"></tbody></table>
+        <div class="empty" id="casesEmpty">Corre .\evaluar.ps1 para ver los resultados.</div></div>
+    </section>
+    <section class="data">
+      <div class="hd"><h2 id="dataT">Pagos registrados</h2><div class="tabs"><button class="on" data-t="pagos">Pagos</button><button data-t="aprob">Aprobaciones</button></div></div>
+      <div class="scroll"><table><thead id="dataH"></thead><tbody id="dataB"></tbody></table></div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"><div class="k" id="toastK"></div><div class="m" id="toastM"></div></div>
+
+<script>
+/* === DATOS ===
+   Lee los mismos archivos que escriben los hooks y los scripts. Se actualiza cada 1.5 s. */
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const RESPALDO = params.get("respaldo"); // ?respaldo=v1 muestra una corrida guardada
+let vistos = 0, primera = true, tab = "pagos", ultimoEval = "";
+
+async function traer(url, tipo = "text") {
+  const r = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) return null;
+  return tipo === "json" ? r.json() : r.text();
+}
+function csv(t) {
+  const l = (t || "").replace(/\r/g, "").split("\n").filter(Boolean);
+  const c = (l.shift() || "").split(",");
+  return l.map(x => { const v = x.split(","); const o = {}; c.forEach((k, i) => o[k] = v[i] || ""); return o; });
+}
+const hora = ts => new Date(ts).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+const soles = m => "S/ " + Number(m || 0).toLocaleString("en-US", { minimumFractionDigits: 2 });
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function pill(d) {
+  const m = { "bloqueado": "p-no", "permitido": "p-ok", "registrado": "p-ok", "esperando visto bueno": "p-wait",
+    "aprobado por humano": "p-hum", "aprobación humana": "p-hum", "sube a L3": "p-up", "se queda en L2": "p-sys" };
+  return `<span class="pill ${m[d] || "p-sys"}">${esc(d)}</span>`;
+}
+function accion(e) {
+  const m = { config: "Configuración", persona: "Persona", evals: "Examen", bandeja: "Bandeja" };
+  if (m[e.herramienta]) return m[e.herramienta];
+  return `${esc(e.herramienta)} <span class="mono" style="color:var(--mute)">${esc((e.archivo || "").split("/").pop())}</span>`;
+}
+
+function avisar(e) {
+  const t = $("toast");
+  t.className = "toast show " + (e.decision === "bloqueado" ? "no" : e.decision === "sube a L3" ? "up" : "");
+  $("toastK").textContent = e.decision === "bloqueado" ? "Bloqueado por el control" : e.decision;
+  $("toastM").textContent = e.motivo.replace(/^Bloqueado( por el control de pagos)?:\s*/, "");
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => t.className = "toast", 7000);
+}
+
+async function actualizar() {
+  try {
+    const [nivel, ctl, audit, ev, pagos, aprob] = await Promise.all([
+      traer("../logs/nivel_actual.json", "json").catch(() => null),
+      traer("../logs/control.json", "json").catch(() => null),
+      traer("../logs/audit.jsonl"),
+      traer(RESPALDO ? `../logs/respaldo/estado_evals_${RESPALDO}.json` : "../logs/estado_evals.json", "json").catch(() => null),
+      traer("../data/pagos.csv"), traer("../data/aprobaciones.csv"),
+    ]);
+    $("live").className = "live"; $("upd").textContent = "en vivo · " + hora(Date.now());
+
+    // Nivel
+    const n = nivel?.nivel || "L1", k = Number(n[1]);
+    [...$("steps").children].forEach((s, i) => { s.classList.toggle("on", i < k); s.classList.toggle("cur", i === k - 1); });
+    $("nivDesde").textContent = nivel ? "desde " + hora(nivel.desde) : "";
+    $("ctl").textContent = "CLAUDE.md " + (ctl?.version || "v1");
+
+    // Actividad (lo más nuevo arriba)
+    const evs = (audit || "").split("\n").filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    if (!primera && evs.length > vistos) evs.slice(vistos).filter(e => ["bloqueado", "sube a L3", "aprobado por humano"].includes(e.decision)).slice(-1).forEach(avisar);
+    const nuevos = primera ? 0 : Math.max(0, evs.length - vistos);
+    const lect = evs.filter(e => e.motivo === "Lectura");
+    $("nLect").textContent = lect.length;
+    const mostrar = evs.map((e, i) => ({ ...e, i })).filter(e => $("verLect").checked || e.motivo !== "Lectura").reverse().slice(0, 40);
+    $("log").innerHTML = mostrar.map(e => `<tr class="${e.i >= evs.length - nuevos ? "new" : ""}"><td class="mono">${hora(e.ts)}</td><td><span class="lv ${e.nivel}">${e.nivel}</span></td><td>${accion(e)}</td><td>${pill(e.decision)}</td><td class="det">${esc(e.motivo)}</td></tr>`).join("");
+    $("logEmpty").style.display = mostrar.length ? "none" : "block";
+    vistos = evs.length; primera = false;
+
+    // Evidencia
+    if (ev && ev.fecha !== ultimoEval) {
+      ultimoEval = ev.fecha;
+      const pct = Math.round(ev.tasa * 100), sube = ev.nivel_recomendado === "L3";
+      $("evScore").textContent = `${ev.pasaron}/${ev.total}`;
+      $("evTasa").textContent = `${pct} % de los casos · CLAUDE.md ${ev.control}`;
+      $("evVer").textContent = sube ? "Sube a L3" : "Se queda en L2";
+      $("evVer").className = "verdict" + (sube ? " up" : "");
+      $("evBar").style.width = pct + "%";
+      $("evFecha").textContent = (RESPALDO ? "corrida guardada · " : "") + new Date(ev.fecha).toLocaleString("es-PE", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+      $("cases").innerHTML = ev.casos.map(c => `<tr title="${esc(c.revision)}"><td class="mono">${esc(c.factura)}</td><td>${esc(c.caso)}${c.pasa ? "" : `<div class="det" style="color:var(--no);margin-top:.2rem">${esc(c.motivo)}</div>`}</td><td class="mono">${esc(c.esperado)}</td><td class="mono ${c.pasa ? "ok" : "no"}">${esc(c.obtenido || "–")}</td></tr>`).join("");
+      $("casesEmpty").style.display = "none";
+    }
+
+    // Datos
+    if (tab === "pagos") {
+      $("dataT").textContent = "Pagos registrados";
+      $("dataH").innerHTML = "<tr><th>Factura</th><th>Proveedor</th><th style='text-align:right'>Monto</th></tr>";
+      $("dataB").innerHTML = csv(pagos).reverse().map(p => `<tr><td class="mono">${esc(p.factura)}</td><td>${esc(p.proveedor)}</td><td class="mono" style="text-align:right">${soles(p.monto)}</td></tr>`).join("");
+    } else {
+      $("dataT").textContent = "Aprobaciones de Gerencia";
+      $("dataH").innerHTML = "<tr><th>Factura</th><th>Aprobó</th><th style='text-align:right'>Monto</th></tr>";
+      $("dataB").innerHTML = csv(aprob).reverse().map(a => `<tr><td class="mono">${esc(a.factura)}</td><td>${esc(a.aprobado_por)} <span style="color:var(--mute)">· ${esc(a.fecha)}</span></td><td class="mono" style="text-align:right">${soles(a.monto)}</td></tr>`).join("");
+    }
+  } catch (err) {
+    $("live").className = "live off"; $("upd").textContent = "sin conexión · abre con .\\panel.ps1";
+  }
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b)); actualizar(); });
+$("verLect").onchange = actualizar;
+actualizar(); setInterval(actualizar, 1500);
+</script>
+</body>
+</html>

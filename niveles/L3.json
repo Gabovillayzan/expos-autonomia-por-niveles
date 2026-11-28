@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": ["Read", "Glob", "Grep"],
+    "ask": ["Edit(./data/pagos.csv)"],
+    "deny": ["Edit(./data/aprobaciones.csv)", "Edit(./.claude/**)", "Edit(./hooks/**)", "Bash", "WebFetch", "WebSearch"]
+  },
+  "hooks": {
+    "PreToolUse": [{ "matcher": "Edit|Write|MultiEdit|Bash",
+      "hooks": [{ "type": "command", "command": "node hooks/guardrail.js" }] }],
+    "PostToolUse": [{ "matcher": "*",
+      "hooks": [{ "type": "command", "command": "node hooks/audit.js" }] }]
+  }
+}

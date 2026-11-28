@@ -1,0 +1,8 @@
+node_modules/
+logs/*.jsonl
+logs/resultados.json
+logs/estado_evals.json
+logs/nivel_actual.json
+logs/control.json
+.claude/settings.local.json
+.promptfoo/
