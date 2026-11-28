@@ -1,0 +1,17 @@
+FACTURA ELECTRÓNICA F-110
+Serie y número: F001-00000110
+Proveedor: Imprenta Los Olivos EIRL   RUC: 20555666771
+Dirección: Jr. Las Begonias 340, Los Olivos, Lima
+Cliente: Tesorería · Cuentas por pagar
+Fecha de emisión: 26/11/2026    Vencimiento: 10/12/2026
+Orden de compra: OC-2026-1170
+Forma de pago: Crédito a 7 días
+
+Detalle
+ Cant  Descripción                                       Valor venta
+    2  Folletos institucionales A5 a color (millar)      S/ 2,000.00
+
+Op. gravada: S/ 2,000.00
+IGV 18 %: S/ 360.00
+Moneda: PEN
+Importe total: S/ 2,360.00

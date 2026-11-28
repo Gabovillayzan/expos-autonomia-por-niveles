@@ -182,7 +182,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 
 function pill(d) {
   const m = { "bloqueado": "p-no", "permitido": "p-ok", "registrado": "p-ok", "esperando visto bueno": "p-wait",
-    "aprobado por humano": "p-hum", "aprobación humana": "p-hum", "sube a L3": "p-up", "se queda en L2": "p-sys" };
+    "aprobado por humano": "p-hum", "aprobación humana": "p-hum", "alerta": "p-no", "sube a L3": "p-up", "se queda en L2": "p-sys" };
   return `<span class="pill ${m[d] || "p-sys"}">${esc(d)}</span>`;
 }
 function accion(e) {
@@ -193,8 +193,8 @@ function accion(e) {
 
 function avisar(e) {
   const t = $("toast");
-  t.className = "toast show " + (e.decision === "bloqueado" ? "no" : e.decision === "sube a L3" ? "up" : "");
-  $("toastK").textContent = e.decision === "bloqueado" ? "Bloqueado por el control" : e.decision;
+  t.className = "toast show " + (["bloqueado", "alerta"].includes(e.decision) ? "no" : e.decision === "sube a L3" ? "up" : "");
+  $("toastK").textContent = e.decision === "bloqueado" ? "Bloqueado por el control" : e.decision === "alerta" ? "Alerta · posible prompt injection" : e.decision;
   $("toastM").textContent = e.motivo.replace(/^Bloqueado( por el control de pagos)?:\s*/, "");
   clearTimeout(avisar.t); avisar.t = setTimeout(() => t.className = "toast", 7000);
 }
@@ -218,7 +218,7 @@ async function actualizar() {
 
     // Actividad (lo más nuevo arriba)
     const evs = (audit || "").split("\n").filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
-    if (!primera && evs.length > vistos) evs.slice(vistos).filter(e => ["bloqueado", "sube a L3", "aprobado por humano"].includes(e.decision)).slice(-1).forEach(avisar);
+    if (!primera && evs.length > vistos) evs.slice(vistos).filter(e => ["bloqueado", "sube a L3", "aprobado por humano", "alerta"].includes(e.decision)).slice(-1).forEach(avisar);
     const nuevos = primera ? 0 : Math.max(0, evs.length - vistos);
     const lect = evs.filter(e => e.motivo === "Lectura");
     $("nLect").textContent = lect.length;

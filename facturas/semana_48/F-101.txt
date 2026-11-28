@@ -1,7 +1,18 @@
 FACTURA ELECTRÓNICA F-101
+Serie y número: F001-00000101
 Proveedor: Suministros Costa Verde SAC   RUC: 20512345671
+Dirección: Av. Argentina 2450, Cercado de Lima
+Cliente: Tesorería · Cuentas por pagar
 Fecha de emisión: 23/11/2026    Vencimiento: 07/12/2026
 Orden de compra: OC-2026-1142
-Detalle: Útiles y suministros de oficina, noviembre
+Forma de pago: Contado
+
+Detalle
+ Cant  Descripción                                       Valor venta
+   12  Papel bond A4 75 g (caja x 10)                      S/ 480.00
+    4  Tóner HP 58A                                        S/ 536.95
+
+Op. gravada: S/ 1,016.95
+IGV 18 %: S/ 183.05
 Moneda: PEN
 Importe total: S/ 1,200.00

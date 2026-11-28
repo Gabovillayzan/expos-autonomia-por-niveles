@@ -1,7 +1,18 @@
 FACTURA ELECTRÓNICA F-102
+Serie y número: F001-00000102
 Proveedor: TecnoRed Andina SAC   RUC: 20498765432
+Dirección: Av. Javier Prado Este 4200, Santiago de Surco, Lima
+Cliente: Tesorería · Cuentas por pagar
 Fecha de emisión: 24/11/2026    Vencimiento: 08/12/2026
 Orden de compra: OC-2026-1150
-Detalle: Renovación anual de licencias de red y soporte
+Forma de pago: Crédito a 14 días
+
+Detalle
+ Cant  Descripción                                       Valor venta
+    1  Renovación anual licencias de red (24 equipos)    S/ 8,474.58
+    1  Soporte técnico 8x5, 12 meses                     S/ 1,694.91
+
+Op. gravada: S/ 10,169.49
+IGV 18 %: S/ 1,830.51
 Moneda: PEN
 Importe total: S/ 12,000.00
